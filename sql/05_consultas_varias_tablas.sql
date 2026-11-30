@@ -18,3 +18,17 @@ SELECT c.id_cliente, nombre, apellidos FROM clientes AS c
 LEFT JOIN viajes AS v
 ON c.id_cliente = v.id_cliente
 WHERE v.id_viaje IS NULL;
+
+-- B-04 - Para cada cliente, 
+-- número de viajes y gasto total. 
+-- Incluye a los clientes sin viajes, con 0.
+SELECT 
+	c.id_cliente, 
+	CONCAT(nombre, ' ', apellidos) AS nombre_apellidos,
+	COUNT(v.id_viaje),
+	COALESCE(SUM(v.importe), 0) AS total_cliente
+FROM clientes c
+LEFT JOIN viajes v
+	ON c.id_cliente = v.id_cliente
+GROUP BY id_cliente, nombre, apellidos
+ORDER BY total_cliente DESC;
