@@ -32,3 +32,46 @@ LEFT JOIN viajes v
 	ON c.id_cliente = v.id_cliente
 GROUP BY id_cliente, nombre, apellidos
 ORDER BY total_cliente DESC;
+
+-- B-07 - ¿Qué viajes han costado más que la media 
+-- de todos los viajes?
+
+SELECT AVG(importe) FROM viajes;
+
+SELECT id_viaje, importe
+FROM viajes
+WHERE importe > (
+	SELECT AVG(importe) FROM viajes
+);
+
+-- B-01 + B-11
+
+CREATE OR REPLACE VIEW vw_viajes_detalle AS
+SELECT
+	CONCAT(c.nombre, ' ', c.apellidos) AS cliente,
+	ve.codigo AS codigo_vehiculo,
+	ve.tipo AS tipo_vehiculo,
+	eo.barrio AS barrio_origen,
+	ed.barrio AS barrio_destino
+FROM viajes AS vi
+INNER JOIN clientes AS c
+	ON vi.id_cliente = c.id_cliente
+INNER JOIN vehiculos AS ve
+	ON vi.id_vehiculo = ve.id_vehiculo
+INNER JOIN estaciones AS eo
+	ON vi.id_estacion_origen = eo.id_estacion
+INNER JOIN estaciones AS ed
+	ON vi.id_estacion_destino = ed.id_estacion
+WHERE vi.fecha_hora_fin IS NOT NULL;
+
+SELECT CONCAT(nombre,' ', apellidos) AS cliente 
+	FROM clientes 
+	WHERE id_cliente = 1;
+
+SELECT * FROM vw_viajes_detalle
+WHERE cliente = 
+(
+	SELECT CONCAT(nombre,' ', apellidos) 
+	FROM clientes 
+	WHERE id_cliente = 1
+);
