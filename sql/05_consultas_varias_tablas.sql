@@ -12,14 +12,9 @@ GROUP BY e.barrio
 ORDER BY salidas DESC
 LIMIT 1;
 
-/*
-SELECT 	
-	v.id_viaje,
-	v.id_estacion_origen,	
-	e.id_estacion,
-	e.barrio	
-FROM viajes AS v
-RIGHT JOIN estaciones AS e
-ON e.id_estacion = v.id_estacion_origen
-ORDER BY id_viaje asc
-*/
+-- B-03 - ¿Qué clientes no han hecho nunca ningún viaje?
+
+SELECT c.id_cliente, nombre, apellidos FROM clientes AS c
+LEFT JOIN viajes AS v
+ON c.id_cliente = v.id_cliente
+WHERE v.id_viaje IS NULL;
