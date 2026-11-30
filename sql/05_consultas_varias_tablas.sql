@@ -75,3 +75,24 @@ WHERE cliente =
 	FROM clientes 
 	WHERE id_cliente = 1
 );
+
+-- B-02 - Lista de todos los vehículos con el barrio y 
+-- la dirección de la estación en la que están. Tienen
+-- que salir también los vehículos que están en uso.
+SELECT v.codigo, COALESCE(e.barrio, 'en curso'), COALESCE(NULLIF(CONCAT_WS(' ', e.calle, e.numero, e.cp, e.localidad), ''), 'en curso') AS direccion
+FROM vehiculos v
+LEFT JOIN estaciones e
+ON v.id_estacion = e.id_estacion;
+
+-- B-10 - Movimientos de saldo de 
+-- un cliente: 
+-- sus recargas (en positivo) 
+-- y sus viajes (en negativo), en
+-- una sola lista ordenada por fecha.
+
+SELECT fecha_hora, importe FROM recargas
+WHERE id_cliente = 1
+UNION ALL
+SELECT fecha_hora_inicio, -importe FROM viajes
+WHERE id_cliente = 1 AND fecha_hora_fin IS NOT NULL
+ORDER BY fecha_hora;
