@@ -117,3 +117,33 @@ LEFT JOIN vehiculos v
 	ON e.id_estacion = v.id_estacion
 GROUP BY e.nombre, e.capacidad
 ORDER BY ocupacion desc;
+
+-- B-06 - ¿Qué vehículos tienen alguna incidencia abierta? 
+-- Resuélvela con una subconsulta.
+SELECT codigo, tipo, estado
+FROM vehiculos
+WHERE id_vehiculo IN 
+(
+	SELECT id_vehiculo 
+	FROM incidencias 
+	WHERE estado <> 'resuelta'
+);
+
+-- B-09 - Clasifica a los clientes según su gasto total: 
+--	"ocasional" (menos de 5 €), 
+-- "habitual" (de 5 a 15 €)
+-- y "frecuente" (más de 15 €).
+
+SELECT 
+	c.id_cliente, 
+	CONCAT(nombre, ' ', apellidos) AS cliente,
+	COALESCE(SUM(v.importe), 0) AS gasto,
+	CASE
+		WHEN COALESCE(SUM(v.importe), 0) < 5 THEN 'ocasional'
+		WHEN COALESCE(SUM(v.importe), 0) <= 15 THEN 'habitual'
+		ELSE 'frecuente'
+	END AS clasificacion	
+FROM clientes AS c
+LEFT JOIN viajes AS v
+	ON c.id_cliente = v.id_cliente
+GROUP BY c.id_cliente;
