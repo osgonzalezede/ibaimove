@@ -177,3 +177,30 @@ INNER JOIN incidencias AS i
 SET v.estado = 'averiado'
 WHERE i.tipo = 'avería' AND i.estado = 'abierta';
 
+-- B-12 - Con una CTE (WITH), calcula el importe medio 
+-- de los viajes de cada tarifa 
+-- (tipo de vehículo y si es eléctrico) 
+-- y saca los viajes que superan la media de su tarifa.
+
+WITH medias AS (
+	SELECT 
+		ve.tipo, 
+		ve.electrico,
+		AVG(vi.importe) AS media
+	FROM vehiculos ve
+	INNER JOIN viajes vi
+		ON ve.id_vehiculo = vi.id_vehiculo
+	GROUP BY ve.tipo, ve.electrico
+)
+SELECT 
+	vi.id_viaje,
+	ve.tipo,
+	ve.electrico,
+	vi.importe,
+	m.media
+FROM viajes AS vi
+INNER JOIN vehiculos AS ve
+	ON vi.id_vehiculo = ve.id_vehiculo
+INNER JOIN medias AS m
+	ON ve.tipo = m.tipo AND ve.electrico = m.electrico
+WHERE vi.importe > m.media;
