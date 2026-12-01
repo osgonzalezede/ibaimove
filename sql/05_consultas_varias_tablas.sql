@@ -146,4 +146,34 @@ SELECT
 FROM clientes AS c
 LEFT JOIN viajes AS v
 	ON c.id_cliente = v.id_cliente
-GROUP BY c.id_cliente;
+GROUP BY c.id_cliente; 
+
+-- B-13 -Marca como averiados todos los vehículos que 
+-- tengan una incidencia de tipo avería abierta.
+-- Hazlo con un UPDATE con JOIN. 
+
+-- Comprobación inicial
+SELECT v.id_vehiculo, i.tipo, i.estado
+FROM vehiculos AS v
+INNER JOIN incidencias AS i
+	ON v.id_vehiculo = i.id_vehiculo
+WHERE i.tipo = 'avería' AND i.estado = 'abierta';
+
+-- Con subconsulta  (verificar, ya que falla)
+/*
+UPDATE vehiculos
+	SET estado = 'averiado' 
+WHERE id_vehiculo IN (
+	SELECT id_vehiculo	
+	FROM incidencias
+	WHERE tipo = 'avería' AND estado = 'abierta'
+);
+*/
+
+-- Versión resumida con UPDATE - JOIN
+UPDATE vehiculos AS v
+INNER JOIN incidencias AS i
+		ON v.id_vehiculo = i.id_vehiculo
+SET v.estado = 'averiado'
+WHERE i.tipo = 'avería' AND i.estado = 'abierta';
+
